@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+.build-env/
+build/
+dist/
+release/
+.env
+.env.*
+*.log
+*.spec.bak
+tools/*
+!tools/package_windows.py
+!tools/check_windows_exe.py

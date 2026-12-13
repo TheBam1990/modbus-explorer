@@ -1,0 +1,51 @@
+name: Tests und Windows-Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Virtuellen Bildschirm installieren
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth python3-tk
+      - name: Protokoll, Transport und Oberfläche testen
+        run: xvfb-run -a python -m unittest discover -s tests -v
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - run: python -m pip install -r requirements-build.txt
+      - name: Windows-Protokolltests
+        run: python -m unittest discover -s tests -v
+      - name: Portable EXE bauen
+        run: python -m PyInstaller --clean --noconfirm Modbus-Explorer.spec
+      - name: Fertige EXE starten und prüfen
+        run: python tools/check_windows_exe.py
+      - name: Downloadpaket erstellen
+        run: python tools/package_windows.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: Modbus-Explorer-Windows-Portable
+          path: |
+            release/*-Windows-Portable.zip
+            release/SHA256SUMS.txt
+          if-no-files-found: error

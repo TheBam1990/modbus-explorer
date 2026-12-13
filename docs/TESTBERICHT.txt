@@ -1,0 +1,7 @@
+﻿Modbus Explorer 1.0.2 – Prüfbericht, 13.12.2026
+
+23 automatisierte Tests bestanden. Neu in 1.0.2 geprüft: kompakte Registeransicht über 300 Pixel hoch bei 1060x700, aufklappbare Anzeigeoptionen, parallele Float32-/Float64-/Ganzzahl-/ASCII-Interpretationen und Byte-/Worttausch. Weiterhin geprüft: dynamisches Ein-/Ausblenden der TCP- und RTU-Felder, RTU-Parametersuche, sichtbarer Abbrechen-Button bei 1060x700 Pixel, Prozentfortschritt einer laufenden Suche, Abbruch mit Erhalt bereits gefundener Werte.
+Weitere Tests: Protokoll, TCP, simulierte serielle RTU-Verbindung, RTU über TCP, Registerlücken, Slave-Suche, Schreibquittierung, Rücklesen und Profilspeicherung.
+Windows-EXE unter Wine in Umgebung ohne Python-Installation erfolgreich gestartet. GUI mit sechs Tabs und zehn Demozeilen geprüft. Keine echten Geräte oder USB-RS485-Adapter angesprochen.
+
+Änderungen 1.0.2: Große Überschrift entfernt, kompakte Abstände, Anzeigeoptionen eingeklappt. Parallele Datentyp-Spalten an jeder Registeradresse. Bits und Zeit entfallen. Änderungen 1.0.1: Kompakter Verbindungsbereich. Unbenötigte Felder ausgeblendet. Fortschrittsanzeige und Abbrechen oberhalb der Ergebnistabelle. Prozent und bearbeitete/gesamte Anzahl bei Suchen. Gesamtfortschritt über alle RTU-Parameterkombinationen. Animation bei Einzelabfragen und zyklischem Lesen.

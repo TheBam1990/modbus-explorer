@@ -1,0 +1,48 @@
+﻿Modbus Explorer 1.0.2 – Anleitung
+
+Start unter Windows
+Für Windows 10/11, 64 Bit. Modbus-Explorer-1.0.2.exe starten. Alternativ das Portable-ZIP vollständig entpacken und die EXE starten. Python und eine Installation des Programms sind nicht erforderlich. Ein USB-RS485-Adapter benötigt gegebenenfalls seinen Windows-Treiber. Die Anwendung ist nicht digital signiert.
+
+Neu in Version 1.0.2
+Die große Kopfzeile entfällt. Kleinere Abstände und standardmäßig eingeklappte Anzeigeoptionen schaffen mehr Platz für Register. Anzeigeoptionen blendet Datentyp für Skalierung, Byte-/Wortfolge, Faktor, Offset und Zyklus ein. UInt16 roh, Hex, Int16, UInt32, Int32, Float32, Float64, UInt64, Int64 und ASCII werden parallel angezeigt, auch in Suchergebnissen und CSV. Mehrwortspalten interpretieren an jeder Zeile die folgenden 2 bzw. 4 zusammenhängenden Register, unabhängig von der Gruppierung der skalierten Auswahl. Fehlende Folgeregister erscheinen als Gedankenstrich. Byte-/Wortreihenfolge gelten für die Interpretationen; UInt16 roh und Hex bleiben unverändert. ASCII zeigt die zwei Bytes eines Registers; nicht druckbare Zeichen werden durch einen Punkt dargestellt. Bits und Zeit entfallen in der Tabelle. Breite Tabellen können horizontal gescrollt werden.
+
+Änderungen aus Version 1.0.1
+Nur passende Verbindungsfelder sind sichtbar: TCP und RTU über TCP zeigen IP/Port, RTU zeigt COM und serielle Parameter. Die optionale RTU-Parametersuche ist nur bei RTU sichtbar. Fortschritt und Abbrechen stehen immer über der Ergebnistabelle. Suchen zeigen 0 bis 100 Prozent mit Anzahl geprüfter IDs, Register oder IP-Adressen. Die RTU-Parametersuche berücksichtigt alle Parameterkombinationen im Gesamtfortschritt. Bei Einzelabfragen und endlosem zyklischem Lesen zeigt eine laufende Animation die Aktivität. Abbrechen beendet nach der laufenden Anfrage; bisherige Treffer bleiben erhalten.
+
+1. Verbindung einstellen
+TCP: IP/Host und TCP-Port des Geräts eintragen (üblicherweise 502).
+RTU: COM-Port, Baudrate, Parität und Stoppbits passend zum Gerät wählen. Es werden 8 Datenbits verwendet. Ports aktualisieren zeigt erkannte Schnittstellen.
+RTU über TCP: nur für transparente Gateways mit unveränderten RTU-Telegrammen einschließlich CRC; für Modbus-TCP-Gateways TCP wählen.
+Timeout startet mit 350 ms, Pause zwischen Anfragen mit 60 ms. Bei langsamen Geräten Timeout erhöhen. Verbinden öffnet die gewählte Verbindung. Es werden keine Geräte automatisch eingeschaltet oder konfiguriert.
+
+2. TCP-Geräte finden
+TCP-Netzwerksuche kann einen IPv4-Bereich nach erreichbaren Ports und passenden Modbus-Antworten durchsuchen. Maximal 1024 Adressen und 16 parallele Verbindungen. Ein offener Port allein beweist kein Modbus-Gerät. Doppelklick übernimmt einen Treffer. Für RTU entfällt dieser Schritt.
+
+3. Slave-IDs suchen
+Bereich wählen, zunächst 1 bis 247. Standardmäßig werden FC03/04 und Adresse 0 gelesen. Weitere bekannte Prüfadressen können die Trefferquote verbessern. Eine gültige Modbus-Fehlerantwort zählt als Antwort eines Slaves. Gateway-Fehler 10/11 zählen nicht als gefundener Slave. Manche TCP-Geräte ignorieren die Unit-ID: viele Treffer können dasselbe Gerät darstellen. RTU-ID 0 ist Broadcast und wird nicht abgefragt. Für TCP sind IDs 0 bis 255 möglich. Optional lassen sich RTU-Baudraten, Paritäten und Stoppbits kombinieren; große Kombinationen dauern entsprechend länger. Doppelklick übernimmt einen Treffer und seine seriellen Einstellungen.
+
+4. Register suchen
+Slave-ID und Bereich auswählen: Coils FC01, Discrete Inputs FC02, Holding Registers FC03 oder Input Registers FC04. Anfang und Ende sind inklusive. Die Suche liest ausschließlich. Bei ungültigen Registerblöcken wird der Bereich bis zu einzelnen Adressen unterteilt, sodass Registerlücken überbrückt werden. Auch Register mit Wert 0 erscheinen. Die Tiefensuche bei Timeout kann stille Geräte berücksichtigen, aber sehr lange dauern. Abbrechen beendet nach der laufenden Anfrage; bisherige Ergebnisse bleiben exportierbar. Fehlgeschlagene Bereiche sind kein Beweis, dass dort keine Register existieren. Nicht jedes Gerät erlaubt jede Blockgröße; bei Bedarf kleiner wählen.
+
+5. Adressierung richtig wählen
+0-basiert: Adresse 0 bezeichnet das erste Register im Telegramm.
+1-basiert: Adresse 1 bezeichnet dasselbe erste Register.
+Referenz: Holding 40001, Input 30001, Discrete 10001 und Coil 00001 bezeichnen jeweils Telegrammadresse 0. Die Tabelle zeigt die tatsächliche 0-basierte Adresse zusätzlich. Hersteller verwenden unterschiedliche Schreibweisen; deshalb die Dokumentation prüfen. Eine Dokumentationsangabe 40001 darf nicht ungeprüft als 0-basierte Adresse 40001 eingegeben werden.
+
+6. Lesen und beobachten
+Startadresse und Anzahl wählen, Lesen starten. Zyklisch lesen aktiviert wiederholte Abfragen mit dem eingestellten Zyklus. Rohwert, Hexwert und parallele Datentyp-Interpretationen werden angezeigt. Unterstützt sind vorzeichenlose/vorzeichenbehaftete Ganzzahlen mit 16/32/64 Bit und Float32/64. Mehrwortwerte beginnen an der gewählten Startadresse. Bytefolge und Wortreihenfolge müssen zum Gerät passen. Anzeigefaktor und Offset ändern nur die Anzeige: Wert mal Faktor plus Offset. Werte als CSV exportiert Ergebnisse mit Verbindungs- und Formatangaben; CSV verwendet Semikolon und UTF-8. Bei langen Tabellen werden höchstens 20000 Zeilen angezeigt, der Export berücksichtigt alle gespeicherten Ergebnisse.
+
+7. Gezielt schreiben
+Nur dokumentierte, zum Schreiben vorgesehene Adressen verwenden. Holding Registers oder Coils, Slave-ID, Adresse und Datentyp auswählen. Mehrere Werte mit Semikolon trennen; Dezimalkomma ist möglich. Schreibzugriff für die nächste Aktion freigeben, Schreiben auslösen und die konkrete Zieladresse samt Rohwerten im Bestätigungsdialog prüfen. Die Freigabe wird nach der Aktion zurückgesetzt. FC05/06 schreiben Einzelwerte, FC15/16 mehrere Bits/Register; Float32 benötigt beispielsweise zwei Register. Anzeigefaktor und Offset werden beim Schreiben nicht angewendet. Optional wird direkt zurückgelesen. Quittierung und Rücklesevergleich werden getrennt gemeldet. Bei Timeout kann der Schreibvorgang bereits ausgeführt sein: Status unklar, zuerst zurücklesen. Es gibt keine automatische Wiederholung von Schreibzugriffen. Eine lesbare Adresse ist nicht automatisch schreibbar.
+
+8. Profile und Diagnose
+Profil speichern sichert Verbindungs- und Bedienparameter als JSON. Profil laden startet keine automatische Abfrage; Schreibfreigabe und zyklisches Lesen sind deaktiviert. Zu schreibende Werte werden nicht im Profil gespeichert. Telegramme & Diagnose zeigt gesendete und empfangene Bytes sowie Fehler, begrenzt auf die letzten 2000 Einträge; CSV-Export ist möglich. Demo-Daten anzeigen funktioniert ohne Gerät und kennzeichnet Beispieldaten als DEMO.
+
+Grenzen der automatischen Suche
+Modbus stellt kein allgemeines Registerverzeichnis bereit. Die Suche findet antwortende IDs und lesbare Adressen, ermittelt aber nicht zuverlässig die Bedeutung, Einheit, Skalierung oder Schreibbarkeit. Ohne Gerätebeschreibung bleiben diese Angaben offen. Geschützte, deaktivierte oder bei gewählten Parametern nicht antwortende Geräte können fehlen.
+
+Prüfung dieser Version
+Protokoll, TCP-Lese-/Schreibzugriffe, Registerlücken, Slave-Suche, Timeouts und ausbleibende Schreibquittierungen wurden an lokalen simulierten Geräten geprüft. RTU wurde über eine simulierte serielle Schnittstelle sowie RTU über TCP geprüft. Zusätzlich wurden Oberfläche und Profilspeicherung getestet. Die Windows-EXE wird separat auf Start und enthaltene Laufzeit geprüft. Echte USB-RS485-Hardware und Ihre realen Geräte wurden dabei nicht angesprochen.
+
+Quellcode und Neubau
+Das Quellcode-ZIP enthält Python-Dateien, Tests, Abhängigkeiten und PyInstaller-Konfiguration. Unter Windows Python 3.12 x64 installieren, build-windows.bat starten. Der Neubau benötigt Internet für die Build-Abhängigkeiten; die fertige EXE benötigt kein Internet und kein installiertes Python. Drittkomponenten: Python/PSF, Tcl/Tk, pySerial/BSD und PyInstaller/GPL mit Bootloader-Ausnahme; ihre jeweiligen Lizenzbedingungen gelten. Protokollreferenz: https://www.modbus.org/docs/Modbus_Application_Protocol_V1_1b3.pdf
